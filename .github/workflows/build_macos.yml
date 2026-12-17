@@ -1,44 +1,51 @@
 name: Build and Test on macOS
-
-on: [push, pull_request]
-
 jobs:
   build-macos:
-
     name: py${{ matrix.python-version }}_cc=${{ matrix.compiler }}_static=${{ matrix.staticlib }}
     runs-on: ${{ matrix.os }}
     env:
       CC: ${{ matrix.compiler }}
     strategy:
       matrix:
-        os: ["macos-latest",]
-        compiler: ["gcc-12"]
-        python-version: ["3.8", "3.9", "3.10", "3.11", "3.12","3.13"]
-        staticlib: [ "True", "False" ]
-
+        os:
+        - macos-latest
+        compiler:
+        - gcc-12
+        python-version:
+        - '3.8'
+        - '3.9'
+        - '3.10'
+        - '3.11'
+        - '3.12'
+        - '3.13'
+        staticlib:
+        - 'True'
+        - 'False'
     steps:
     - uses: actions/checkout@v4
     - name: Set up Python ${{ matrix.python-version }}
       uses: actions/setup-python@v4
       with:
         python-version: ${{ matrix.python-version }}
-
     - name: Install macOS Dependencies
-      run: |
-        brew install jasper libpng libaec
+      run: 'brew install jasper libpng libaec
+
         brew tap eengl/nceplibs
+
         brew install nceplibs-g2c nceplibs-ip
 
+        '
     - name: Install python dependencies via pip
-      run: |
-        python3 -m pip install --upgrade pip
+      run: 'python3 -m pip install --upgrade pip
+
         python3 -m pip install --upgrade setuptools
+
         python3 -m pip install --upgrade wheel
+
         python3 -m pip install -r requirements.txt
 
+        '
     - name: Install grib2io and test
-      run: |
-        python --version
-        USE_STATIC_LIBS=${{ matrix.staticlib }} pip install .
-        python -c "import grib2io; grib2io.show_config()"
-        pytest ./tests/	
+      run: "python --version\nUSE_STATIC_LIBS=${{ matrix.staticlib }} pip install .\npython -c \"import grib2io; grib2io.show_config()\"\npytest ./tests/\t\n"
+'on':
+  workflow_dispatch: null
